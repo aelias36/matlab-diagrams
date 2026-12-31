@@ -3,6 +3,8 @@ name: MATLAB graphics
 on:
   workflow_dispatch:
   pull_request:
+  schedule:
+    - cron: '23 9 * * 1'
   push:
     branches: ['ci/matlab-graphics']
 
@@ -17,7 +19,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        release: [R2024a, R2025a, R2025b, R2026a]
+        release: ${{ fromJSON(github.event_name == 'schedule' && '["latest"]' || '["R2024a","R2025a","R2025b","R2026a","latest"]') }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -25,7 +27,7 @@ jobs:
       - uses: matlab-actions/setup-matlab@v3
         with:
           release: ${{ matrix.release }}
-      - name: Render robot and measure overlay alignment
+      - name: Render all examples and check overlays and arrows
         uses: matlab-actions/run-command@v3
         with:
           command: addpath('ci'); check_graphics
@@ -37,3 +39,27 @@ jobs:
           path: graphics-results/
           if-no-files-found: warn
           retention-days: 14
+
+  compare:
+    name: Compare rendered examples
+    needs: render
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: graphics-*
+          path: renders
+      - run: python3 ci/gallery.py renders
+      - id: gallery
+        uses: actions/upload-artifact@v7
+        with:
+          path: comparison.html
+          archive: false
+          retention-days: 14
+      - name: Link comparison in the run summary
+        run: echo '[Download the visual comparison](${{ steps.gallery.outputs.artifact-url }})' >> "$GITHUB_STEP_SUMMARY"

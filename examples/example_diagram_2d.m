@@ -6,7 +6,7 @@ ez = [0;0;1];
 h_fig = diagrams.setup;
 
 p = [0;1.5;0];
-theta = wrapTo2Pi(subproblem1(p-ex,ex,  ez)*2);
+theta = mod(2*subproblem1(p-ex,ex,ez), 2*pi);
 p_int = diagrams.rot(ez, theta)*ex;
 
 view(2)

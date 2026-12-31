@@ -9,6 +9,7 @@ end
 previous = cd(out);
 restoreFolder = onCleanup(@() cd(previous));
 fprintf('MATLAB %s (%s)\n',version,computer);
+writelines("R" + string(version('-release')),'release.txt');
 
 % The unmodified example saves its own EPS in the working directory.
 example_diagram_robot
@@ -43,8 +44,8 @@ redrawnSize = capture(f,'probe-redrawn');
 % Control for window managers shrinking the default 672 x 960 figure.
 % 480:500 reproduces the 672:700 aspect ratio even on larger displays.
 % At this ratio the centered perspective bounds change the limiting axis.
-requested = [420 600; 480 500; 560 560; 600 420];
-stage = ["initial";"redrawn";"portrait";"near-square";"square";"landscape"];
+requested = [420 600; 480 500; 560 560; 600 420; 420 600];
+stage = ["initial";"redrawn";"portrait";"near-square";"square";"landscape";"portrait-again"];
 sizes = [initialSize;redrawnSize;zeros(size(requested))];
 for k = 3:numel(stage)
     sizes(k,:) = resizeAndRedraw(f,requested(k-2,:),"probe-" + stage(k));
@@ -59,6 +60,8 @@ results = table(stage,sizes(:,1),sizes(:,2),offsets(:,1),offsets(:,2), ...
     'VariableNames',{'Stage','Width','Height','TopPx','BottomPx'});
 disp(results);
 writetable(results,'alignment.csv');
+check_examples
+check_views
 % The first EPS can contain only annotations. The blue links are native
 % axes objects. MATLAB writes their RGB values with release-specific precision.
 robotEPS = fileread('example_diagram_robot.eps');
@@ -95,18 +98,4 @@ fprintf('%s: style=%s, figure (px)=%s, axes (px)=%s, projection=%s\n', ...
     stem,fig.WindowStyle,mat2str(fig.Position), ...
     mat2str(getpixelposition(ax)),ax.Projection);
 print(fig,char(string(stem) + ".png"),'-dpng','-r144');
-end
-
-function offsets = measure(file)
-rgb = double(imread(file));
-red = rgb(:,:,1) > 160 & rgb(:,:,2) < 100 & rgb(:,:,3) < 100;
-blue = rgb(:,:,3) > 160 & rgb(:,:,2) < 100 & rgb(:,:,1) < 100;
-mid = floor(size(red,1)/2);
-halves = {1:mid,mid+1:size(red,1)};
-offsets = [NaN NaN];
-for k = 1:2
-    [yr,xr] = find(red(halves{k},:));
-    [yb,xb] = find(blue(halves{k},:));
-    offsets(k) = hypot(mean(xr)-mean(xb),mean(yr)-mean(yb));
-end
 end

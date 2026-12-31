@@ -54,19 +54,18 @@ classdef arrow < handle
             current_len = norm(obj.an.Position(3:4));
             set(obj.an, 'Units', 'normalized');
 
-            if obj.an.Head2Style ~= "none"
-                new_line_head = obj.tail+(obj.head-obj.tail)*(current_len-7)/current_len;
+            % A short or end-on arrow may have less than seven points
+            % per head. Do not reverse the shaft or divide by zero.
+            trimTail = obj.an.Head1Style ~= "none";
+            trimHead = obj.an.Head2Style ~= "none";
+            delta = obj.head - obj.tail;
+            if current_len > 0 && (trimTail || trimHead)
+                trim = min(7/current_len, 1/(trimTail + trimHead)) * delta;
             else
-                new_line_head = obj.head;
+                trim = zeros(3,1);
             end
-            
-            if obj.an.Head1Style ~= "none"
-                new_line_tail = obj.head+(obj.tail-obj.head)*(current_len-7)/current_len;
-            else
-                new_line_tail = obj.tail;
-            end
-
-                diagrams.utils.plot3_mat_update(obj.h_line, [new_line_tail, new_line_head]);
+            diagrams.utils.plot3_mat_update(obj.h_line, ...
+                [obj.tail + trimTail*trim, obj.head - trimHead*trim]);
         end
 
 
