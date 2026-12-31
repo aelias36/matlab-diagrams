@@ -31,16 +31,15 @@ classdef arrow < handle
             obj.tail = tail;
             obj.head = head;
         
-            [x_tail, y_tail] = diagrams.utils.ds2fig.ds2fig(tail(1), tail(2), tail(3));
-            [x_head, y_head] = diagrams.utils.ds2fig.ds2fig(head(1), head(2), head(3));
-        
+            % While the axes are autoscaling, a projected endpoint can
+            % lie outside [0,1]. Assign it after creating the annotation.
             obj.an = annotation('doublearrow', ...
-                [x_tail x_head], [y_tail y_head], ...
                 LineStyle='none', ...
                 Head2Style=opts.HeadStyle, ...
                 Head1Style=opts.TailStyle, ...
                 Color=opts.Color, ...
                 LineWidth=opts.LineWidth);
+            obj.update();
         end
         
         function update(obj)
@@ -54,19 +53,18 @@ classdef arrow < handle
             current_len = norm(obj.an.Position(3:4));
             set(obj.an, 'Units', 'normalized');
 
-            if obj.an.Head2Style ~= "none"
-                new_line_head = obj.tail+(obj.head-obj.tail)*(current_len-7)/current_len;
+            % A short or end-on arrow may have less than seven points
+            % per head. Do not reverse the shaft or divide by zero.
+            trimTail = obj.an.Head1Style ~= "none";
+            trimHead = obj.an.Head2Style ~= "none";
+            delta = obj.head - obj.tail;
+            if current_len > 0 && (trimTail || trimHead)
+                trim = min(7/current_len, 1/(trimTail + trimHead)) * delta;
             else
-                new_line_head = obj.head;
+                trim = zeros(3,1);
             end
-            
-            if obj.an.Head1Style ~= "none"
-                new_line_tail = obj.head+(obj.tail-obj.head)*(current_len-7)/current_len;
-            else
-                new_line_tail = obj.tail;
-            end
-
-                diagrams.utils.plot3_mat_update(obj.h_line, [new_line_tail, new_line_head]);
+            diagrams.utils.plot3_mat_update(obj.h_line, ...
+                [obj.tail + trimTail*trim, obj.head - trimHead*trim]);
         end
 
 
