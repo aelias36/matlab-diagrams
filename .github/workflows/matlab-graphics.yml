@@ -1,0 +1,38 @@
+name: MATLAB graphics
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ['ci/matlab-graphics']
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    name: Render ${{ matrix.release }}
+    runs-on: windows-2025
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        release: [R2024a, R2025a, R2025b, R2026a]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: matlab-actions/setup-matlab@v3
+        with:
+          release: ${{ matrix.release }}
+      - name: Render robot and measure overlay alignment
+        uses: matlab-actions/run-command@v3
+        with:
+          command: addpath('ci'); check_graphics
+      - name: Save figures and measurements even if alignment fails
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: graphics-${{ matrix.release }}
+          path: graphics-results/
+          if-no-files-found: warn
+          retention-days: 14
