@@ -203,7 +203,9 @@ if stretchToFill || stretchToFit
     edgeVertices(2, :) = edgeVertices(2, :) ./ edgeVertices(4, :);
     edgeVertices = edgeVertices(1:2, :)';
     dataRegion = max(edgeVertices) - min(edgeVertices);
-    if stretchToFit
+    % In R2026b the automatic perspective fit uses the projected span
+    % directly. The stretch below then applies one scale to both axes.
+    if stretchToFit && (~isPerspective || isMATLABReleaseOlderThan("R2026b"))
         % The camera target stays centered. In perspective the opposite
         % corners need not be equally far from it. Fit both sides using
         % the farther corner, then normalize by the limiting dimension.

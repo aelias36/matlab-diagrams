@@ -41,7 +41,7 @@ def panel(folder, stem):
     if not path.exists():
         return "<p>Image unavailable</p>"
     data = base64.b64encode(path.read_bytes()).decode("ascii")
-    return f'<img alt="{stem} on {release(folder)}" src="data:image/png;base64,{data}">'
+    return f'<img tabindex="0" alt="{stem} on {release(folder)}" src="data:image/png;base64,{data}">'
 
 
 def main(root):
@@ -75,7 +75,7 @@ Scroll across a row to compare releases. Click a plot to inspect it at full size
     for label, stem in IMAGES.items():
         html.append(f'<h2 id="{stem}">{label}</h2><section>')
         for folder in folders:
-            image = panel(folder, stem).replace("<img ", '<img tabindex="0" ')
+            image = panel(folder, stem)
             html.append(f"<figure><figcaption>{release(folder)}</figcaption>{image}</figure>")
         html.append("</section>")
     Path("comparison.html").write_text("\n".join(html) + "</html>", encoding="utf8")
