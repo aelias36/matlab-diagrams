@@ -46,7 +46,9 @@ function h_fig = setup(figure_type)
         set(h_fig, "Position", [pos_old(1:2)-figure_size+pos_old(3:4) figure_size])
     end
     set(h_fig, "Units", "pixels")
-    findfigs
+    % Fit this window to its monitor now. An oversized figure can otherwise
+    % be resized by the desktop during the first print or saveas call.
+    movegui(h_fig,'onscreen')
 
     set(h_fig, 'renderer', 'painters') % Forces vector graphics
     axis equal tight off
