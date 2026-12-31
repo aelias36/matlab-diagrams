@@ -41,8 +41,10 @@ diagrams.redraw();
 drawnow;
 redrawnSize = capture(f,'probe-redrawn');
 % Control for window managers shrinking the default 672 x 960 figure.
-requested = [420 600; 560 560; 600 420];
-stage = ["initial";"redrawn";"portrait";"square";"landscape"];
+% 480:500 reproduces the 672:700 aspect ratio even on larger displays.
+% At this ratio the centered perspective bounds change the limiting axis.
+requested = [420 600; 480 500; 560 560; 600 420];
+stage = ["initial";"redrawn";"portrait";"near-square";"square";"landscape"];
 sizes = [initialSize;redrawnSize;zeros(size(requested))];
 for k = 3:numel(stage)
     sizes(k,:) = resizeAndRedraw(f,requested(k-2,:),"probe-" + stage(k));
@@ -57,6 +59,12 @@ results = table(stage,sizes(:,1),sizes(:,2),offsets(:,1),offsets(:,2), ...
     'VariableNames',{'Stage','Width','Height','TopPx','BottomPx'});
 disp(results);
 writetable(results,'alignment.csv');
+% The first EPS can contain only annotations. The blue links are native
+% axes objects. MATLAB writes their RGB values with release-specific precision.
+robotEPS = fileread('example_diagram_robot.eps');
+blueLink = '0\.1\d*\s+0\.1\d*\s+0\.9\d*\s+(RC|LAR|setrgbcolor)\>';
+assert(~isempty(regexp(robotEPS,blueLink,'once')), ...
+    'First EPS export is missing the blue robot links.');
 assert(isequal(robotSize,requested(1,:)) && isequal(sizes(3:end,:),requested), ...
     'Window manager changed a requested size. Check the log and alignment.csv.');
 % A provisional tolerance at 144 dpi, allowing for rasterization.
