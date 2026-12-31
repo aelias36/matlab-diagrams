@@ -43,7 +43,7 @@ diagrams.plane(2.3*x,z,x,[3.8 1.5 3.35 1.5],'Color',gray);
 diagrams.cylinder(0.12*z,z,0.12,0.48);
 hub = diagrams.cylinder(base+0.08*z,z,0.08,0.62);
 tableTop = diagrams.cylinder(base+0.36*z,z,0.09,1.28);
-diagrams.cylinder_line(hub,tableTop,LineWidth=5,Color=diagrams.colors.dark_blue);
+diagrams.cylinder_line(hub,tableTop,LineWidth=5,Color=diagrams.colors.blue);
 rim = base+0.45*z;
 diagrams.circle(rim,z,1.05,'Color',gray,'LineWidth',0.8);
 for j = 0:47
