@@ -16,6 +16,8 @@ function h_fig = setup(figure_type)
 
     h_fig = figure(10);
     clf(h_fig,'reset')
+    % Use a standalone window so Position controls the drawing area.
+    h_fig.WindowStyle = 'normal';
 
     if all(size(figure_type)==[1 2])
         figure_size = 2*figure_type;
@@ -58,4 +60,6 @@ function h_fig = setup(figure_type)
     set(h_fig,'KeyPressFcn',@(~,~)diagrams.redraw());
 
     view(3);
+    % Let MATLAB apply the window size before projecting any annotations.
+    drawnow
 end

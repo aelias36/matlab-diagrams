@@ -202,21 +202,14 @@ if stretchToFill || stretchToFit
     edgeVertices(1, :) = edgeVertices(1, :) ./ edgeVertices(4, :);
     edgeVertices(2, :) = edgeVertices(2, :) ./ edgeVertices(4, :);
     edgeVertices = edgeVertices(1:2, :)';
-    % note: the low boundary and the high boundary of data region may be
-    %       difference in perspective projection, so the figure should move
-    %       to center, but here no need to do so, because matlab ignore it
     dataRegion = max(edgeVertices) - min(edgeVertices);
-    % note: matlab have a strange addition stretch in stretch to fit mode.
-    %       one side of the data region will hit the position rectangle,
-    %       and matlab will assume data region of that side to be 1 keeping
-    %       aspect ratio.
     if stretchToFit
-        strangeFactor = dataRegion ./ positionPixel(3:4);
-        if strangeFactor(1) > strangeFactor(2)
-            dataRegion = dataRegion / dataRegion(1);
-        else
-            dataRegion = dataRegion / dataRegion(2);
-        end
+        % The camera target stays centered. In perspective the opposite
+        % corners need not be equally far from it. Fit both sides using
+        % the farther corner, then normalize by the limiting dimension.
+        extent = max(abs(edgeVertices), [], 1);
+        [~, limitingAxis] = max(extent ./ positionPixel(3:4));
+        dataRegion = extent / extent(limitingAxis);
     end
 else
     % note: if no stretch, it will use projection area as data region
