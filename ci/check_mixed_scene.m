@@ -138,5 +138,23 @@ b = rgb(:,:,3);
 [yd,xd] = find(r>185 & g<65 & b>150);
 [yr,xr] = find(r<55 & g>145 & b>170);
 assert(numel(xd)>20 && numel(xr)>40,'Missing scanner dot or reference ring.');
-gap = hypot(mean(xd)-mean(xr),mean(yd)-mean(yr));
+% The thick robot link terminates at the ring center and can obscure
+% part of the native marker in a mixed scene. A centroid of the visible
+% ring pixels is therefore not necessarily the center of the marker.
+% Fit the circle to its visible circumference instead.
+xr = double(xr);
+yr = double(yr);
+origin = [mean(xr) mean(yr)];
+u = xr-origin(1);
+v = yr-origin(2);
+A = [2*u 2*v ones(size(u))];
+assert(rank(A)==3,'Degenerate scanner reference ring.');
+c = A\(u.^2+v.^2);
+ringCenter = origin+c(1:2).';
+radii = hypot(xr-ringCenter(1),yr-ringCenter(2));
+assert(std(radii)<2.5,'Scanner reference pixels do not form a ring.');
+angles = atan2(yr-ringCenter(2),xr-ringCenter(1));
+assert(numel(unique(floor((angles+pi)/(pi/4))))>=6, ...
+    'Insufficient visible scanner reference circumference.');
+gap = hypot(mean(xd)-ringCenter(1),mean(yd)-ringCenter(2));
 end
