@@ -31,16 +31,15 @@ classdef arrow < handle
             obj.tail = tail;
             obj.head = head;
         
-            [x_tail, y_tail] = diagrams.utils.ds2fig.ds2fig(tail(1), tail(2), tail(3));
-            [x_head, y_head] = diagrams.utils.ds2fig.ds2fig(head(1), head(2), head(3));
-        
+            % While the axes are autoscaling, a projected endpoint can
+            % lie outside [0,1]. Assign it after creating the annotation.
             obj.an = annotation('doublearrow', ...
-                [x_tail x_head], [y_tail y_head], ...
                 LineStyle='none', ...
                 Head2Style=opts.HeadStyle, ...
                 Head1Style=opts.TailStyle, ...
                 Color=opts.Color, ...
                 LineWidth=opts.LineWidth);
+            obj.update();
         end
         
         function update(obj)
