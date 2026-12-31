@@ -18,6 +18,9 @@ diagrams.redraw();
 drawnow;
 capture(h_fig,'robot-redrawn');
 diagrams.save(h_fig,'robot-redrawn','./');
+% Keep the requested 7:10 aspect ratio within the runner's screen.
+resizeAndRedraw(h_fig,[420 600],'robot-portrait');
+diagrams.save(h_fig,'robot-portrait','./');
 close(h_fig);
 
 % Native blue rings and red figure annotations share the same 3-D points.
@@ -37,17 +40,33 @@ drawnow;
 diagrams.redraw();
 drawnow;
 capture(f,'probe-redrawn');
+% Control for window managers shrinking the default 672 x 960 figure.
+resizeAndRedraw(f,[420 600],'probe-portrait');
+resizeAndRedraw(f,[560 560],'probe-square');
+resizeAndRedraw(f,[600 420],'probe-landscape');
 close(f);
 
-initial = measure('probe-initial.png');
-redrawn = measure('probe-redrawn.png');
-results = table(["initial";"redrawn"],[initial(1);redrawn(1)], ...
-    [initial(2);redrawn(2)],'VariableNames',{'Stage','TopPx','BottomPx'});
+stage = ["initial";"redrawn";"portrait";"square";"landscape"];
+offsets = zeros(numel(stage),2);
+for k = 1:numel(stage)
+    offsets(k,:) = measure("probe-" + stage(k) + ".png");
+end
+results = table(stage,offsets(:,1),offsets(:,2), ...
+    'VariableNames',{'Stage','TopPx','BottomPx'});
 disp(results);
 writetable(results,'alignment.csv');
 % A provisional tolerance at 144 dpi, allowing for rasterization.
-assert(all([initial redrawn] <= 3), ...
+assert(all(offsets(:) <= 3), ...
     'Overlay offset exceeds 3 px or a marker is missing. Inspect the PNGs.');
+end
+
+function resizeAndRedraw(fig,sz,stem)
+fig.Position = [30 50 sz];
+drawnow;
+diagrams.redraw();
+drawnow;
+assert(isequal(fig.Position(3:4),sz),'Unexpected figure size for %s',stem);
+capture(fig,stem);
 end
 
 function capture(fig,stem)
