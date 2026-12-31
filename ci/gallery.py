@@ -9,6 +9,8 @@ from pathlib import Path
 
 
 IMAGES = {
+    "Robot scanner": "stress-scan",
+    "Scanner after rotation": "stress-rotated",
     "Robot": "robot-initial",
     "2D": "example_diagram_2d",
     "3D": "example_diagram_3d",

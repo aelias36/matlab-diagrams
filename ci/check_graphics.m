@@ -62,6 +62,7 @@ disp(results);
 writetable(results,'alignment.csv');
 check_examples
 check_views
+check_mixed_scene
 % The first EPS can contain only annotations. The blue links are native
 % axes objects. MATLAB writes their RGB values with release-specific precision.
 robotEPS = fileread('example_diagram_robot.eps');
